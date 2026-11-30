@@ -263,6 +263,7 @@ body { background: radial-gradient(520px 320px at 100% -40px, rgba(110,130,255,.
 .legal .big { font-size: 18px; font-weight: 700; }
 .mail { font-weight: 700; color: var(--accent); word-break: break-all; }
 .flinks { margin: 0 0 8px; } .flinks a { color: var(--accent); font-weight: 600; padding: 8px 2px; display: inline-block; }
+.pack .price .buy { display: block; margin-top: 4px; min-height: 40px; padding: 6px 16px; }
 </style>
 
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
@@ -546,7 +547,7 @@ body { background: radial-gradient(520px 320px at 100% -40px, rgba(110,130,255,.
       <div class="sp"><div class="cv">&#128196;<small>RESUME</small></div><div><b>Resume Templates</b><span>Ready resume files you can edit on your phone or computer.</span><div class="pr">&#8377;20</div><button class="btn alt" type="button" disabled>Coming soon</button></div></div>
       <div class="sp"><div class="cv">&#127873;<small>KIT</small></div><div><b>Full Starter Kit</b><span>All 10 job packs, 2 resume templates, cover letters and a job tracker.</span><div class="pr">&#8377;29</div><button class="btn alt" type="button" disabled>Coming soon</button></div></div>
     </div>
-    <p class="note"><a href="#refund" data-go="refund">Refund policy</a> &middot; <a href="#terms" data-go="terms">Terms</a> &middot; <a href="#contact" data-go="contact">Contact</a><br>Payment opens soon. After you pay, your pack unlocks by itself on your account.</p>
+    <p class="note"><a href="#refund" data-go="refund">Refund policy</a> &middot; <a href="#terms" data-go="terms">Terms</a> &middot; <a href="#contact" data-go="contact">Contact</a><br>You can buy a Job Answer Pack on the Prepare page. It opens by itself in your account after you pay. Resume Templates and the Starter Kit are coming soon.</p>
   </section>
   <section class="tool page legal" data-page="terms" id="terms" aria-labelledby="terms-h">
     <div class="phead"><div class="pi">&#128220;</div><div><b>Terms of use</b><span>Simple rules for using First Job Helper.</span></div></div>
@@ -715,11 +716,11 @@ body { background: radial-gradient(520px 320px at 100% -40px, rgba(110,130,255,.
     var li = (typeof sess !== "undefined" && sess), own = "";
     if (qaHas(r)) own = '<p class="hint">Your pack for ' + esc(r.name) + ' is open. Thank you!</p>';
     else {
-      own = '<div class="pack"><div><b>' + esc(r.name) + ' pack</b><span>' + r.locked.length + ' more questions with model answers</span></div><div class="price">&#8377;10<small>Coming soon</small></div></div>' +
+      own = '<div class="pack"><div><b>' + esc(r.name) + ' pack</b><span>' + r.locked.length + ' more questions with model answers</span></div><div class="price">&#8377;10<button class="btn small buy" type="button" data-buy="job:' + esc(r.id) + '">Buy</button></div></div>' +
         '<div class="pack"><div><b>Full Starter Kit</b><span>All 10 jobs, 2 resume templates, cover letters, job tracker</span></div><div class="price">&#8377;29<small>Coming soon</small></div></div>' +
         '<p class="hint">' + (li ? "You have not bought this pack yet. Buying opens soon." : '<a href="#workpath">Log in on the Work page</a> if you already bought a pack.') + '</p>';
     }
-    $("qa-own").innerHTML = own;
+    $("qa-own").innerHTML = own + '<p class="hint" id="buy-msg" aria-live="polite"></p>';
   }
   function qaEnter() {
     if (typeof sess === "undefined" || !sess) { qaAll = false; qaJobs = {}; qaAns = {}; qaDraw(); return; }
@@ -733,6 +734,48 @@ body { background: radial-gradient(520px 320px at 100% -40px, rgba(110,130,255,.
     }).catch(function () { qaAll = false; qaJobs = {}; }).then(qaDraw);
   }
   window.__qaEnter = qaEnter;
+
+  /* ---------- Buying a job pack (Razorpay) ---------- */
+  function buyMsg(t) { var m = $("buy-msg"); if (m) m.innerHTML = t; }
+  function loadCheckout() {
+    return new Promise(function (ok, no) {
+      if (window.Razorpay) return ok();
+      var s = document.createElement("script"); s.src = "https://checkout.razorpay.com/v1/checkout.js";
+      s.onload = ok; s.onerror = function () { no(new Error("Could not load the payment window. Check your internet.")); };
+      document.head.appendChild(s);
+    });
+  }
+  function waitUnlock(pack, tries) {
+    var id = pack.replace("job:", "");
+    if (qaHas({ id: id })) return qaDraw();
+    if (tries <= 0) { buyMsg("We got your payment. The pack is taking longer to open. Please refresh in a minute. If it still does not open, write to us from the Contact page."); return; }
+    setTimeout(function () { qaEnter(); setTimeout(function () { waitUnlock(pack, tries - 1); }, 1500); }, 1500);
+  }
+  function startBuy(btn) {
+    var pack = btn.getAttribute("data-buy");
+    if (typeof sess === "undefined" || !sess) { buyMsg('Please <a href="#workpath" data-go="workpath">log in on the Work page</a> first. Your pack will be saved to your account.'); return; }
+    btn.disabled = true; var old = btn.textContent; btn.textContent = "Wait...";
+    var again = function () { btn.disabled = false; btn.textContent = old; };
+    buyMsg("Starting the payment...");
+    api("POST", "/functions/v1/create-order", { json: { pack: pack } }).then(function (o) {
+      return loadCheckout().then(function () {
+        var rz = new window.Razorpay({
+          key: o.key_id, amount: o.amount, currency: "INR", order_id: o.order_id,
+          name: "First Job Helper", description: "Job Answer Pack", prefill: { email: o.email },
+          theme: { color: "#2F4FD8" },
+          handler: function () { buyMsg("Payment received. Opening your pack..."); waitUnlock(pack, 12); },
+          modal: { ondismiss: function () { again(); buyMsg(""); } }
+        });
+        rz.on("payment.failed", function () { again(); buyMsg("The payment did not go through. You were not charged, or the money will come back to you."); });
+        rz.open(); buyMsg("");
+      });
+    }).catch(function (e) { again(); buyMsg(esc((e && e.message) || "Something went wrong. Try again.")); });
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("[data-buy]") : null;
+    if (t) { e.preventDefault(); startBuy(t); }
+  });
+
   if (qaSel) {
     qaSel.innerHTML = QA.map(function (r, i) { return '<option value="' + i + '">' + esc(r.name) + '</option>'; }).join("");
     qaSel.addEventListener("change", qaDraw);
