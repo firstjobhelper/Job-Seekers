@@ -361,6 +361,7 @@ body { background: radial-gradient(520px 320px at 100% -40px, rgba(110,130,255,.
       <label class="field" hidden><span>Which job are you going for?</span>
         <select id="qa-role"></select></label>
       <p class="hint" id="qa-intro"></p>
+      <div id="qa-own"></div>
       <div id="qa-list"></div>
       <div class="box">
         <h3 style="margin:0 0 6px">Your job is not here?</h3>
@@ -368,8 +369,6 @@ body { background: radial-gradient(520px 320px at 100% -40px, rgba(110,130,255,.
         <button class="btn alt" type="button" id="jr-send">Tell us</button>
         <p class="hint" id="jr-msg" aria-live="polite"></p>
       </div>
-      <h3 class="secth">All the answers for this job</h3>
-      <div id="qa-own"></div>
       <p class="src">Where these questions come from: questions that candidates report on public sites such as <a href="https://www.naukri.com/blog/11-common-hr-interview-questions-for-freshers/" target="_blank" rel="noopener">Naukri</a> and <a href="https://ambitionbox.com/profiles/data-entry-operator/interview-questions" target="_blank" rel="noopener">AmbitionBox</a>. The answers are our own. Always use your own true details. Never say something false in an interview.</p>
     </div>
 
@@ -720,7 +719,7 @@ body { background: radial-gradient(520px 320px at 100% -40px, rgba(110,130,255,.
         '<div class="pack"><div><b>Full Starter Kit</b><span>All 10 jobs, 2 resume templates, cover letters, job tracker</span></div><div class="price">&#8377;29<small>Coming soon</small></div></div>' +
         '<p class="hint">' + (li ? "You have not bought this pack yet. Buying opens soon." : '<a href="#workpath">Log in on the Work page</a> if you already bought a pack.') + '</p>';
     }
-    $("qa-own").innerHTML = own + '<p class="hint" id="buy-msg" aria-live="polite"></p>';
+    $("qa-own").innerHTML = own + '<p class="hint" id="buy-msg" aria-live="polite" style="font-weight:700"></p>';
   }
   function qaEnter() {
     if (typeof sess === "undefined" || !sess) { qaAll = false; qaJobs = {}; qaAns = {}; qaDraw(); return; }
@@ -736,7 +735,7 @@ body { background: radial-gradient(520px 320px at 100% -40px, rgba(110,130,255,.
   window.__qaEnter = qaEnter;
 
   /* ---------- Buying a job pack (Razorpay) ---------- */
-  function buyMsg(t) { var m = $("buy-msg"); if (m) m.innerHTML = t; }
+  function buyMsg(t) { var m = $("buy-msg"); if (m) { m.innerHTML = t; if (t && m.scrollIntoView) m.scrollIntoView({ behavior: "smooth", block: "center" }); } }
   function loadCheckout() {
     return new Promise(function (ok, no) {
       if (window.Razorpay) return ok();
