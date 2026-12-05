@@ -756,7 +756,7 @@ body { background: radial-gradient(520px 320px at 100% -40px, rgba(110,130,255,.
     btn.disabled = true; var old = btn.textContent; btn.textContent = "Wait...";
     var again = function () { btn.disabled = false; btn.textContent = old; };
     buyMsg("Starting the payment...");
-    api("POST", "/functions/v1/create-order", { json: { pack: pack } }).then(function (o) {
+    api("POST", "/functions/v1/Create-order", { json: { pack: pack } }).then(function (o) {
       return loadCheckout().then(function () {
         var rz = new window.Razorpay({
           key: o.key_id, amount: o.amount, currency: "INR", order_id: o.order_id,
