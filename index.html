@@ -268,6 +268,31 @@ body { background: radial-gradient(520px 320px at 100% -40px, rgba(110,130,255,.
 
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is First Job Helper really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. There is no signup, no payment and no hidden fee."}}, {"@type": "Question", "name": "Do you save my resume?", "acceptedAnswer": {"@type": "Answer", "text": "No. The resume checker runs inside your browser. What you type is not sent to any server and is gone when you close the page."}}, {"@type": "Question", "name": "Does it show real jobs?", "acceptedAnswer": {"@type": "Answer", "text": "It opens the real search pages of LinkedIn, Naukri, Indeed and Google with your job and city filled in. The jobs you see come from those websites, not from here."}}, {"@type": "Question", "name": "Will these tools get me a job?", "acceptedAnswer": {"@type": "Answer", "text": "No tool can promise that. They help you search faster, fix missing words in your resume and practise answers. Your results depend on how many good applications you send and how you do in interviews."}}]}</script>
+<style>
+/* Job Scam Checker */
+:root { --bad: #B3261E; --bad-bg: #FDE4E1; --warn: #8A5A00; --warn-bg: #FFF0CC; }
+:root[data-theme="dark"] { --bad: #FF9A92; --bad-bg: #3F1B1A; --warn: #FFD27A; --warn-bg: #3A2D10; }
+.sc-res { margin: 18px 0 0; }
+.sc-lvl { border-radius: 18px; padding: 16px; margin: 0 0 14px; border: 1px solid var(--line); }
+.sc-lvl b { display: block; font-family: var(--font-display); font-size: 22px; line-height: 1.2; margin: 0 0 4px; }
+.sc-lvl p { margin: 0; font-size: 15px; }
+.sc-lvl.hi { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
+.sc-lvl.mid { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+.sc-lvl.low { background: var(--miss-bg); color: var(--miss); border-color: var(--miss); }
+.sc-lvl.none { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+.sc-meter { height: 10px; border-radius: 6px; background: var(--off); overflow: hidden; margin: 10px 0 0; }
+.sc-meter div { height: 100%; width: 0; border-radius: 6px; background: currentColor; transition: width .3s ease; }
+.sc-h { font-family: var(--font-display); font-size: 18px; font-weight: 800; margin: 18px 0 8px; }
+.sc-flag { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--bad); border-radius: 14px; padding: 12px 14px; margin: 0 0 10px; }
+.sc-flag b { display: block; font-size: 16px; }
+.sc-flag span { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
+.sc-do { padding-left: 20px; margin: 0; }
+.sc-do li { margin: 0 0 8px; }
+.sc-do a { color: var(--accent); font-weight: 600; }
+.sc-btns { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 0; }
+.sc-btns .btn { flex: 1 1 140px; }
+.sc-checks { margin: 4px 0 14px; }
+</style>
 </head>
 <body>
 <noscript><p style="padding:16px">Please turn on JavaScript to use the tools on this page.</p></noscript>
@@ -302,6 +327,7 @@ body { background: radial-gradient(520px 320px at 100% -40px, rgba(110,130,255,.
     <a class="tile" href="#prepare" data-go="prepare"><span class="ti">&#127919;</span>Prepare for interview</a>
     <a class="tile" href="#resume" data-go="resume"><span class="ti">&#128196;</span>Check my resume</a>
     <a class="tile hot" href="#workpath" data-go="workpath"><span class="ti">&#127909;</span>Work Path Go</a>
+    <a class="tile" href="#scam" data-go="scam" style="grid-column:1/-1"><span class="ti">&#128737;</span>Job Scam Checker</a>
   </div>
   <h2 class="secth">Popular jobs to prepare for</h2>
   <div class="chiprow" id="home-chips"></div>
@@ -342,7 +368,7 @@ body { background: radial-gradient(520px 320px at 100% -40px, rgba(110,130,255,.
       <a class="btn alt" id="l-google" target="_blank" rel="noopener" href="#search">Google</a>
     </div>
     <p class="hint" id="s-hint">Change the example above to your own job and city.</p>
-    <p class="note">These buttons open the search pages of other websites. First Job Helper does not list jobs itself. Always check a job is real. A real company never asks you to pay money to get a job.</p>
+    <p class="note">These buttons open the search pages of other websites. First Job Helper does not list jobs itself. Always check a job is real. A real company never asks you to pay money to get a job. <a href="#scam" data-go="scam">Got a job message? Check it for scams.</a></p>
   </section>
 
   <section class="tool page" data-page="prepare" id="prepare" aria-labelledby="prep-h">
@@ -538,6 +564,29 @@ body { background: radial-gradient(520px 320px at 100% -40px, rgba(110,130,255,.
   </main>
 
 
+  <section class="tool page" data-page="scam" id="scam" aria-labelledby="scam-h">
+    <div class="phead"><div class="pi">&#128737;</div><div><b>Job Scam Checker</b><span>Paste a job message. See the red flags.</span></div></div>
+    <h2 id="scam-h">Is this job message a scam?</h2>
+    <p class="lead">Got a job offer on WhatsApp, SMS, email or Telegram? Paste it here. We look for the tricks scammers use. It is free.</p>
+    <label class="field"><span>Paste the job message here</span>
+      <textarea id="sc-text" spellcheck="false" placeholder="Paste the full message here. You can also paste the email address or phone number they sent."></textarea></label>
+    <div class="field-label">Did any of these happen? (tick all that are true)</div>
+    <div class="checks sc-checks">
+      <label class="check"><input type="checkbox" data-scf="fee"> They asked me to pay money (any fee, deposit or kit)</label>
+      <label class="check"><input type="checkbox" data-scf="otp"> They asked for my OTP, PIN, password or card details</label>
+      <label class="check"><input type="checkbox" data-scf="nointerview"> They gave me the job without a proper interview</label>
+      <label class="check"><input type="checkbox" data-scf="neverapplied"> I never applied, but they said I am selected</label>
+      <label class="check"><input type="checkbox" data-scf="chatonly"> They only talk on WhatsApp or Telegram</label>
+    </div>
+    <div class="sc-btns">
+      <button class="btn spark" type="button" id="sc-go">Check this job</button>
+      <button class="btn alt" type="button" id="sc-ex">Try an example</button>
+      <button class="btn alt" type="button" id="sc-clear">Clear</button>
+    </div>
+    <div class="sc-res" id="sc-res" hidden aria-live="polite"></div>
+    <p class="note">This checker looks only for known warning signs. It cannot be 100% sure. Your message stays in your phone. It is not sent anywhere or saved.</p>
+  </section>
+
   <section class="tool page" data-page="store" id="store" aria-labelledby="store-h">
     <div class="phead"><div class="pi">&#128717;</div><div><b>Career Store</b><span>Small packs to help you get hired.</span></div></div>
     <h2 id="store-h">Career Store</h2>
@@ -628,7 +677,7 @@ body { background: radial-gradient(520px 320px at 100% -40px, rgba(110,130,255,.
 
 
   /* ---------- Menu: show one page at a time ---------- */
-  var pages = ["home", "search", "prepare", "workpath", "store", "terms", "privacy", "refund", "contact"];
+  var pages = ["home", "search", "prepare", "workpath", "store", "scam", "terms", "privacy", "refund", "contact"];
   var alias = { resume: ["prepare", "resume"], interview: ["prepare", "practice"], prepare: ["prepare", null] };
   function showPanel(p) {
     var ps = document.querySelectorAll(".panel"), bs = document.querySelectorAll("[data-pb]");
@@ -1427,6 +1476,141 @@ body { background: radial-gradient(520px 320px at 100% -40px, rgba(110,130,255,.
   $("b-copy").addEventListener("click", function () {
     var t = buildAnswer(); if (t) copyText(t, this);
   });
+})();
+</script>
+
+<script>
+/* ---------- Job Scam Checker (runs only in the browser, nothing is sent anywhere) ---------- */
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var box = $("sc-text"); if (!box) return;
+  var BRANDS = "amazon|flipkart|google|microsoft|tcs|infosys|wipro|hcl|accenture|cognizant|deloitte|myntra|zomato|swiggy|paytm|phonepe|jio|airtel|reliance|tata|adani|walmart|meesho|byju|naukri|linkedin|indeed";
+
+  /* id, points, test (text -> true), title, why */
+  var RULES = [
+    { id: "fee", pts: 45, title: "They ask you to pay money",
+      why: "A real company pays YOU. It never takes a registration, training, kit, security or processing fee to give a job.",
+      test: function (t) {
+        var c = t.replace(/\b(no|zero|nil|without any|without)\s+(registration\s+|joining\s+|any\s+)?(fee|fees|charges?|deposit|payment|money)\b/g, " ").replace(/free of cost/g, " ");
+        return /(registration|security|training|processing|joining|application|interview|id card|kit|uniform|laptop|courier|verification|documentation|refundable|booking|activation)\s*(fee|fees|charge|charges|deposit|amount|money|payment)/.test(c) ||
+               /\b(pay|deposit|send|transfer)\b[^.\n]{0,25}(rs\.?|₹|inr)\s*\d/.test(c) ||
+               /(rs\.?|₹|inr)\s*[\d,]+\s*(only\s*)?(to|for)\s*(register|registration|confirm|join|book|start|activate|unlock)/.test(c) ||
+               /refundable/.test(c);
+      } },
+    { id: "otp", pts: 50, title: "They ask for OTP, PIN, password or card details",
+      why: "Nobody needs your OTP, UPI PIN, CVV or password to give you a job. Sharing them lets a thief empty your bank account.",
+      test: function (t) { return /\b(otp|cvv|upi pin|atm pin|card number|debit card|credit card|net ?banking|password)\b/.test(t) && !/never share|do not share|don't share/.test(t); } },
+    { id: "bank", pts: 25, title: "They ask for Aadhaar, PAN or bank details early",
+      why: "Real employers ask for these only after you are hired and signed an offer. Scammers use them to steal money or open loans in your name.",
+      test: function (t) { return /(aadhaar|aadhar|pan card|pan number|bank account|account number|passbook|bank details|ifsc)/.test(t); } },
+    { id: "upi", pts: 35, title: "They want you to scan a QR code or pay by UPI",
+      why: "Scanning a QR code or approving a UPI request takes money OUT of your account. You never need to do that to get a job.",
+      test: function (t) { return /(scan (the |this )?qr|qr code|google ?pay|gpay|phone ?pe|paytm|upi id|payment link|pay now)/.test(t); } },
+    { id: "mule", pts: 45, title: "They want you to receive or move money for them",
+      why: "Jobs that ask you to receive money in your bank account and send it on are a crime called money mule. YOU can get into police trouble.",
+      test: function (t) { return /(receive|transfer|forward|handle|process)[^.\n]{0,30}(payments?|money|amount|funds)/.test(t) || /use your (bank )?account/.test(t) || /(commission|percentage)\s*(per|on|of)\s*(each|every)?\s*(transaction|payment|transfer)/.test(t); } },
+    { id: "invest", pts: 40, title: "It talks about investing, crypto or paid tasks",
+      why: "'Deposit money to unlock tasks' and crypto or trading jobs are a very common scam. You deposit, they vanish.",
+      test: function (t) { return /(prepaid task|deposit (to|for) (unlock|start)|unlock (the )?tasks?|usdt|bitcoin|crypto|trading (group|signal)|investment plan|double your)/.test(t); } },
+    { id: "easy", pts: 30, title: "Easy tasks for big money (like, review, rate, copy-paste)",
+      why: "Real companies do not pay big money for liking videos, rating products or copy-paste typing. Many people lose money here.",
+      test: function (t) { return /(like|likes|liking|subscribe|subscribing|follow)[^.\n]{0,30}(youtube|video|instagram|channel|page)/.test(t) || /(rate|review|rating)[^.\n]{0,20}(product|hotel|app|restaurant|movie|map|google)/.test(t) || /(copy ?paste|form filling|ad posting|post ads|data typing|captcha|whatsapp (promotion|marketing))/.test(t) || /(mobile|phone) (only|se)[^.\n]{0,20}(earn|job|work)/.test(t); } },
+    { id: "pay", pts: 30, title: "Salary is too high for the work",
+      why: "Money like Rs 2,000 a day, or Rs 40,000 a month for 'no experience', is bait. Check what real jobs of this type pay.",
+      test: function (t) {
+        var day = /(earn|income|salary|get|upto|up to|make)[^.\n]{0,25}(rs\.?|₹|inr)?\s*([1-9][\d,]{3,})\s*(\/|per|a|each)?\s*(day|daily|hour|hourly|week|weekly)/.test(t);
+        var m = t.match(/(rs\.?|₹|inr)?\s*([1-9]\d?,?\d{3,5})\s*(\/-|\/|per|a)?\s*(month|monthly|pm)/);
+        var big = false; if (m) { var n = parseInt(m[2].replace(/,/g, ""), 10); big = n >= 40000; }
+        return day || (big && /(no experience|fresher|12th|10th|any qualification|part ?time|typing|data entry|work from home|home based|no skills)/.test(t)) || /(earn|make)\s*(lakhs?|₹?\s*1\s*lakh)/.test(t);
+      } },
+    { id: "nointerview", pts: 30, title: "No interview, 'direct selection' or 'guaranteed' job",
+      why: "Real jobs have an interview or a test. 'Direct joining', '100% guarantee' or 'no interview' is a common trap.",
+      test: function (t) { return /(no interview|without (any )?interview|direct (joining|selection|offer|hiring)|100% (job )?(guarantee|placement)|guaranteed (job|placement)|instant (offer|joining letter)|sure shot)/.test(t); } },
+    { id: "neverapplied", pts: 15, title: "You are 'selected' but you never applied",
+      why: "If you did not apply, nobody has picked your resume. Scammers send 'Congratulations, you are selected' to thousands of people.",
+      test: function (t) { return /(congratulations|you (are|have been|were) (selected|shortlisted|chosen)|selected for (the )?(post|job|position))/.test(t) && !/(you applied|your application|as you applied|you had applied)/.test(t); } },
+    { id: "chatonly", pts: 20, title: "Hiring only on WhatsApp or Telegram",
+      why: "Real firms use company email and a proper interview. Telegram groups and 'message our HR on WhatsApp' are mostly used by scammers.",
+      test: function (t) { return /(telegram|t\.me\/)/.test(t) || /(contact|message|msg|text|chat|apply|send)[^.\n]{0,25}(on )?whatsapp/.test(t) || /wa\.me\//.test(t); } },
+    { id: "email", pts: 20, title: "HR uses a free email (Gmail, Yahoo, Outlook...)",
+      why: "Real companies use their own email like name@company.com. A free email looks fake for a big company.",
+      test: function (t) { return /[a-z0-9._%+-]+@(gmail|googlemail|yahoo|ymail|outlook|hotmail|rediffmail|proton|protonmail|live)\.[a-z.]+/.test(t); } },
+    { id: "brand", pts: 20, title: "Big company name, but WhatsApp or free email",
+      why: "Big companies like Amazon, Google or TCS do not hire through WhatsApp messages or Gmail. Scammers borrow their names.",
+      test: function (t) { return new RegExp("\\b(" + BRANDS + ")\\b").test(t) && /(whatsapp|telegram|@gmail|@yahoo|@outlook|@hotmail)/.test(t); } },
+    { id: "urgent", pts: 15, title: "They rush you",
+      why: "'Limited seats', 'today only' or 'confirm in 24 hours' is used to stop you from thinking and checking.",
+      test: function (t) { return /(limited (seats|slots|vacancies)|hurry|today only|last chance|only (a )?few (seats|slots|vacancies)|act now|within 24 hours|confirm (your )?(seat|slot|job) (now|today)|reply (now|immediately|urgently)|urgent(ly)? (hiring|required|need))/.test(t); } },
+    { id: "short", pts: 20, title: "Short link in the message",
+      why: "Short links (bit.ly, tinyurl) hide where they go. They can open a fake site that steals your details.",
+      test: function (t) { return /(bit\.ly|tinyurl|cutt\.ly|t\.co\/|rb\.gy|shorturl|is\.gd|goo\.gl|ow\.ly)/.test(t); } },
+    { id: "app", pts: 30, title: "They ask you to install an app or file",
+      why: "Do not install apps or .apk files sent in a job message. They can read your messages and OTPs.",
+      test: function (t) { return /(\.apk\b|install (the |this |our )?app|download (the |this |our )?app|install (the )?(software|anydesk|teamviewer|quicksupport))/.test(t); } },
+    { id: "abroad", pts: 15, title: "Job abroad through an agent",
+      why: "Fake overseas jobs cost people lakhs. Check any agent on the government eMigrate website (emigrate.gov.in) before you pay or share papers.",
+      test: function (t) { return /(abroad|overseas|dubai|gulf|saudi|qatar|kuwait|canada|australia|germany|europe)[^.\n]{0,40}(job|visa|work permit|vacanc|hiring)/.test(t) || /(work permit|visa processing)/.test(t); } }
+  ];
+
+  var EXAMPLE = "Congratulations! You are selected for Amazon Work From Home job. Earn Rs 3000 per day by just liking YouTube videos. No interview, no experience needed. Limited seats, hurry! Pay Rs 500 registration fee (refundable) by Google Pay to confirm your seat. Message our HR on WhatsApp now: hr.amazon.jobs@gmail.com";
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function ticked() { var o = {}, l = document.querySelectorAll("[data-scf]"); for (var i = 0; i < l.length; i++) if (l[i].checked) o[l[i].getAttribute("data-scf")] = true; return o; }
+
+  function analyse() {
+    var raw = box.value || "", t = raw.toLowerCase().replace(/\s+/g, " ");
+    var flags = ticked(), hits = [], seen = {}, i, r;
+    for (i = 0; i < RULES.length; i++) {
+      r = RULES[i];
+      var yes = false; try { yes = t.length > 0 && r.test(t); } catch (e) { yes = false; }
+      var map = { fee: "fee", otp: "otp", nointerview: "nointerview", neverapplied: "neverapplied", chatonly: "chatonly" };
+      if (!yes && flags[r.id] && map[r.id]) yes = true;
+      if (yes) { hits.push(r); seen[r.id] = true; }
+    }
+    var score = 0; for (i = 0; i < hits.length; i++) score += hits[i].pts;
+    return { raw: raw, hits: hits, score: Math.min(100, score), empty: !raw.trim() && !Object.keys(flags).length };
+  }
+
+  function level(s, n) {
+    if (s >= 50) return { c: "hi", h: "High risk. This looks like a scam.", p: "Do not pay, do not share any details, and do not click any link." };
+    if (s >= 25) return { c: "mid", h: "Be careful. Many warning signs.", p: "Check the company yourself before you reply. Do not pay anything." };
+    if (s > 0) return { c: "low", h: "A few warning signs.", p: "It may be real, but check it first using the steps below." };
+    return { c: "none", h: "No red flags found in this message.", p: "That does not prove the job is real. Scammers change their words. Still check the company." };
+  }
+
+  var lastText = "";
+  function draw() {
+    var res = $("sc-res"), a = analyse();
+    if (a.empty) { res.hidden = false; res.innerHTML = '<div class="sc-lvl low"><b>Paste a message first.</b><p>Paste the job message above, then tap Check this job.</p></div>'; lastText = ""; return; }
+    var L = level(a.score, a.hits.length), h = "", i;
+    h += '<div class="sc-lvl ' + L.c + '"><b>' + esc(L.h) + '</b><p>' + esc(L.p) + '</p><div class="sc-meter" aria-hidden="true"><div style="width:' + Math.max(4, a.score) + '%"></div></div></div>';
+    if (a.hits.length) {
+      h += '<h3 class="sc-h">Red flags found (' + a.hits.length + ')</h3>';
+      for (i = 0; i < a.hits.length; i++) h += '<div class="sc-flag"><b>' + esc(a.hits[i].title) + '</b><span>' + esc(a.hits[i].why) + '</span></div>';
+    }
+    h += '<h3 class="sc-h">What to do now</h3><ol class="sc-do">';
+    if (a.score >= 25) h += '<li><b>Do not pay</b> and do not share OTP, PIN, Aadhaar or bank details.</li>';
+    h += '<li>Search the company name on Google with the word <b>"scam"</b> or <b>"fake"</b>.</li>';
+    h += '<li>Open the company\'s <b>real website</b> yourself (do not use the link they sent). See if the job is listed on its Careers page.</li>';
+    h += '<li>Call or email the company using the contact details on its <b>official website</b>, not the ones in the message.</li>';
+    h += '<li>Look at the sender: a real company emails from its own name (name@company.com), not Gmail.</li>';
+    h += '<li>Ask a friend or family member before you decide. A real job will wait for you.</li>';
+    if (a.score >= 25) h += '<li>If you already paid or shared a code, call your bank at once. In India, call <b>1930</b> (cyber crime helpline) or report at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a>.</li>';
+    h += '</ol>';
+    res.hidden = false; res.innerHTML = h;
+    lastText = L.h + "\n" + a.hits.map(function (x) { return "- " + x.title; }).join("\n") + "\nChecked free on First Job Helper (firstjobhelper.github.io/Job-Seekers/#scam)";
+    try { res.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+  }
+
+  $("sc-go").addEventListener("click", draw);
+  $("sc-ex").addEventListener("click", function () { box.value = EXAMPLE; draw(); });
+  $("sc-clear").addEventListener("click", function () {
+    box.value = ""; var l = document.querySelectorAll("[data-scf]"); for (var i = 0; i < l.length; i++) l[i].checked = false;
+    $("sc-res").hidden = true; $("sc-res").innerHTML = ""; box.focus();
+  });
+  window.__scamTest = analyse;
 })();
 </script>
 
