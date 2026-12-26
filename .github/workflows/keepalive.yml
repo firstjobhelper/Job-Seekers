@@ -1,8 +1,8 @@
 name: Keep Supabase awake
-# Every 2 days this sends one tiny request to Supabase so the free project does not pause.
+# Twice a day this sends a tiny request to Supabase so the free project does not pause.
 on:
   schedule:
-    - cron: "17 5 */2 * *"
+    - cron: "17 5,17 * * *"
   workflow_dispatch:
 
 jobs:
@@ -11,8 +11,12 @@ jobs:
     steps:
       - name: Ping Supabase
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "apikey: sb_publishable_7o3os6F1eWUDna7PXq5vYg_uXk_7uTM" \
-            "https://csbnlksistxaqshxmhcx.supabase.co/rest/v1/pack_answers?select=role_id&limit=1")
-          echo "Supabase answered with code $code"
-          if [ "$code" = "000" ] || [ "$code" -ge 500 ]; then exit 1; fi
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 \
+              -H "apikey: sb_publishable_7o3os6F1eWUDna7PXq5vYg_uXk_7uTM" \
+              "https://csbnlksistxaqshxmhcx.supabase.co/rest/v1/pack_answers?select=role_id&limit=1") || true
+            echo "Try $i: Supabase answered with code $code"
+            if [ -n "$code" ] && [ "$code" != "000" ] && [ "$code" -lt 500 ]; then exit 0; fi
+            sleep 20
+          done
+          exit 1
